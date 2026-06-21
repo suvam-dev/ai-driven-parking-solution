@@ -1,0 +1,7 @@
+pandas>=2.2.2
+scikit-learn>=1.4.2
+numpy>=1.26.4
+supabase==2.4.5
+python-dotenv==1.0.1
+fastapi>=0.110.0
+uvicorn>=0.28.0

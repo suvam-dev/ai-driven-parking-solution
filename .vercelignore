@@ -1,0 +1,11 @@
+# Ignore raw dataset
+data/
+
+# Ignore local virtual environment and caches
+backend/.venv/
+backend/__pycache__/
+backend/notebooks/__pycache__/
+
+# Ignore large Jupyter notebooks and figures
+backend/notebooks/figs/
+backend/notebooks/eda_calibration.ipynb

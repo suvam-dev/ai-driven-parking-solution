@@ -1,0 +1,18 @@
+
+> temp-app@0.1.0 dev
+> next dev
+
+⚠ Port 3000 is in use by process 6248, using available port 3002 instead.
+▲ Next.js 16.2.9 (Turbopack)
+- Local:         http://localhost:3002
+- Network:       http://192.0.0.2:3002
+✓ Ready in 502ms
+⨯ Another next dev server is already running.
+
+- Local:        http://localhost:3001
+- PID:          15516
+- Dir:          /Users/suvanghosh/event-driven-congestion-updated/frontend
+- Log:          .next/dev/logs/next-development.log
+
+Run kill 15516 to stop it.
+[?25h

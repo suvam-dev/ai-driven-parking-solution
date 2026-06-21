@@ -1,0 +1,32 @@
+# Data Files
+data/*.csv
+data/**/*.csv
+
+# Dependencies
+node_modules/
+frontend/node_modules/
+backend/.venv/
+
+# Next.js Build
+frontend/.next/
+frontend/out/
+frontend/build/
+
+# Python Caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Environment Variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Vercel & IDE
+.vercel
+.vscode/
+.idea/
+.DS_Store
