@@ -9,9 +9,10 @@ import AnalysisView from '@/components/AnalysisView';
 import ResourcesView from '@/components/ResourcesView';
 import ReportsView from '@/components/ReportsView';
 import SettingsView from '@/components/SettingsView';
+import IntelligenceView from '@/components/IntelligenceView';
 
 export default function Home() {
-  const [activeView, setActiveView] = useState('dashboard');
+  const [activeView, setActiveView] = useState('intelligence');
 
   useEffect(() => {
     const savedTheme = localStorage.getItem('urbanflow-theme');
@@ -32,6 +33,7 @@ export default function Home() {
         {activeView === 'resources' && <ResourcesView />}
         {activeView === 'reports' && <ReportsView />}
         {activeView === 'settings' && <SettingsView />}
+        {activeView === 'intelligence' && <IntelligenceView />}
       </main>
     </>
   );

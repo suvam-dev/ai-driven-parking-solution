@@ -68,21 +68,21 @@ export default function AnalysisView() {
 
       {/* Floating Left Sidebar - Hotspots List */}
       <div className="absolute top-24 bottom-6 left-6 w-[380px] pointer-events-none z-10 flex flex-col">
-        <GlassCard gradient className="flex flex-col h-full pointer-events-auto overflow-hidden">
+        <GlassCard className="flex flex-col h-full pointer-events-auto overflow-hidden bg-white/90 border-gray-200 shadow-xl backdrop-blur-2xl">
           {/* Sidebar Header */}
-          <div className="p-6 border-b border-white/10">
-            <h2 className="text-xl font-bold text-white mb-1">Targeted Zones</h2>
-            <p className="text-xs text-gray-400 mb-5">{filteredHotspots.length} active spatial clusters</p>
+          <div className="p-6 border-b border-gray-200">
+            <h2 className="text-xl font-bold text-black mb-1">Targeted Zones</h2>
+            <p className="text-xs text-gray-600 mb-5">{filteredHotspots.length} active spatial clusters</p>
             
             {/* Search */}
             <div className="relative mb-4">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-gray-500" />
               <input
                 type="text"
                 placeholder="Search junction name..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-white/5 border border-white/10 rounded-xl pl-9 pr-4 py-2 text-sm text-white placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all"
+                className="w-full bg-white border border-gray-300 rounded-xl pl-9 pr-4 py-2 text-sm text-black placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 transition-all shadow-sm"
               />
             </div>
 
@@ -94,8 +94,8 @@ export default function AnalysisView() {
                   onClick={() => setSeverityFilter(f)}
                   className={`px-3 py-1 text-xs font-semibold rounded-full border transition-all ${
                     severityFilter === f 
-                      ? 'bg-white/10 border-white/20 text-white' 
-                      : 'bg-transparent border-transparent text-gray-500 hover:text-gray-300'
+                      ? 'bg-black border-black text-white' 
+                      : 'bg-transparent border-gray-300 text-gray-600 hover:text-gray-900 hover:border-gray-400'
                   }`}
                 >
                   {f.charAt(0).toUpperCase() + f.slice(1)}
@@ -111,7 +111,6 @@ export default function AnalysisView() {
             ) : (
               filteredHotspots.map((hotspot) => {
                 const isSelected = selectedClusterId === hotspot.cluster_id;
-                const color = getSeverityColor(hotspot.impact_rank);
                 
                 return (
                   <div
@@ -119,17 +118,17 @@ export default function AnalysisView() {
                     onClick={() => setSelectedClusterId(hotspot.cluster_id)}
                     className={`group cursor-pointer rounded-2xl p-4 transition-all duration-300 border ${
                       isSelected 
-                        ? 'bg-emerald-500/10 border-emerald-500/30 shadow-[0_0_20px_rgba(16,185,129,0.1)]' 
-                        : 'bg-white/5 border-transparent hover:bg-white/10 hover:border-white/10'
+                        ? 'bg-emerald-50 border-emerald-500/30 shadow-[0_0_15px_rgba(16,185,129,0.1)]' 
+                        : 'bg-white border-transparent hover:bg-gray-50 hover:border-gray-200 shadow-sm'
                     }`}
                   >
                     <div className="flex justify-between items-start mb-2">
                       <Badge variant={hotspot.impact_rank <= 20 ? 'critical' : hotspot.impact_rank <= 100 ? 'high' : 'medium'}>
                         Rank #{hotspot.impact_rank}
                       </Badge>
-                      <span className="text-xs font-bold text-gray-400">{formatScore(hotspot.impact_score)}% impact</span>
+                      <span className="text-xs font-bold text-gray-600">{formatScore(hotspot.impact_score)}% impact</span>
                     </div>
-                    <h4 className="text-sm font-semibold text-white mb-3 line-clamp-1 group-hover:text-emerald-400 transition-colors">
+                    <h4 className="text-sm font-semibold text-black mb-3 line-clamp-1 group-hover:text-emerald-600 transition-colors">
                       {hotspot.representative_junction_name}
                     </h4>
                     <div className="flex items-center justify-between text-xs text-gray-500 font-medium">

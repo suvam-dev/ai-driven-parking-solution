@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { motion } from 'framer-motion';
-import { LayoutDashboard, Map, FileText, User } from 'lucide-react';
+import { LayoutDashboard, Map, FileText, User, BrainCircuit } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface NavigationProps {
@@ -14,7 +14,8 @@ export default function Navigation({ activeView, setActiveView }: NavigationProp
   const tabs = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'analysis', label: 'Hotspots', icon: Map },
-    { id: 'reports', label: 'Intelligence', icon: FileText },
+    { id: 'reports', label: 'Reports', icon: FileText },
+    { id: 'intelligence', label: 'Intelligence', icon: BrainCircuit },
   ];
 
   return (

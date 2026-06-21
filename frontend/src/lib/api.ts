@@ -9,9 +9,9 @@ import type {
   SummaryStats,
   RankTier,
 } from './types';
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'https://event-driven-congestion-updated.vercel.app';
-// ---------------------------------------------------------------------------
-// Core Fetch Helpers
+import { API_URL } from './config';
+
+const API_BASE = API_URL;
 // ---------------------------------------------------------------------------
 
 async function apiFetch<T>(path: string): Promise<T> {
