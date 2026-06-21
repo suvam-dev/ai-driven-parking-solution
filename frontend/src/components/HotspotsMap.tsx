@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React from 'react';
 
@@ -9,22 +9,18 @@ interface HotspotsMapProps {
 
 export default function HotspotsMap({ onSelectHotspot, selectedClusterId }: HotspotsMapProps) {
   return (
-    <div style={{ position: 'relative', width: '100%', height: 'calc(100vh - 200px)', minHeight: '600px', borderRadius: '12px', overflow: 'hidden', border: '1px solid rgba(255, 255, 255, 0.1)', background: '#fff' }}>
+    <div className="absolute inset-0 w-full h-full bg-black">
       <iframe 
         src="/08_cluster_map.html" 
-        style={{ width: '100%', height: '100%', border: 'none' }}
+        className="w-full h-full border-none pointer-events-auto"
         title="DBSCAN Cluster Map"
       />
-      {/* Dark overlay title to match the dark theme */}
-      <div style={{
-        position: 'absolute', top: '12px', right: '12px', zIndex: 1000,
-        background: 'rgba(14, 19, 31, 0.9)', backdropFilter: 'blur(8px)',
-        border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px',
-        padding: '8px 14px', color: '#fff', fontSize: '12px', fontWeight: '700',
-        display: 'flex', alignItems: 'center', gap: '8px'
-      }}>
-        <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#10b981', boxShadow: '0 0 8px #10b981' }}></span>
-        Raw DBSCAN Cluster Map (Folium)
+      <div className="absolute bottom-6 right-6 z-10 flex items-center gap-2 rounded-full border border-white/10 bg-black/60 px-4 py-2 text-xs font-semibold text-white shadow-2xl backdrop-blur-xl pointer-events-none">
+        <span className="relative flex size-2">
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span className="relative inline-flex rounded-full size-2 bg-emerald-500"></span>
+        </span>
+        Live DBSCAN Heatmap
       </div>
     </div>
   );

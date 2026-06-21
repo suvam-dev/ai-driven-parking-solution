@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { cn } from '@/lib/utils';
 import Navigation from '@/components/Navigation';
 import DashboardView from '@/components/DashboardView';
 import EventsView from '@/components/EventsView';
@@ -24,7 +25,7 @@ export default function Home() {
   return (
     <>
       <Navigation activeView={activeView} setActiveView={setActiveView} />
-      <main className="main-content">
+      <main className={cn("relative min-h-screen w-full bg-black", activeView === 'analysis' ? "overflow-hidden h-screen" : "overflow-auto")}>
         {activeView === 'dashboard' && <DashboardView setActiveView={setActiveView} />}
         {activeView === 'events' && <EventsView />}
         {activeView === 'analysis' && <AnalysisView />}

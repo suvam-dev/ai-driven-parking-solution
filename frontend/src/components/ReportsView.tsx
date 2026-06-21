@@ -1,10 +1,15 @@
-'use client';
+"use client";
 
 import React, { useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { fetchHotspots } from '@/lib/api';
-import { formatNumber, formatPercent, formatScore, getSeverityColor, getSeverityBg, getSeverityLabel } from '@/lib/utils';
+import { formatNumber, formatPercent, formatScore, getSeverityColor } from '@/lib/utils';
 import type { Hotspot } from '@/lib/types';
-import SkeletonLoader from './SkeletonLoader';
+import { GlassCard } from './ui/GlassCard';
+import { AnimatedNumber } from './ui/AnimatedNumber';
+import { Button } from './ui/Button';
+import { Badge } from './ui/Badge';
+import { Download, FileText, CheckCircle2, GitCommit, Database, Map as MapIcon, Activity, Zap, TrendingUp, Calendar, Clock } from 'lucide-react';
 
 export default function ReportsView() {
   const [hotspots, setHotspots] = useState<Hotspot[]>([]);
@@ -19,6 +24,10 @@ export default function ReportsView() {
 
   const totalViolations = hotspots.reduce((s, h) => s + h.violation_count, 0);
   const criticalCount = hotspots.filter((h) => h.impact_rank <= 20).length;
+  const highCount = hotspots.filter((h) => h.impact_rank > 20 && h.impact_rank <= 100).length;
+  const mediumCount = hotspots.filter((h) => h.impact_rank > 100 && h.impact_rank <= 300).length;
+  const lowCount = hotspots.filter((h) => h.impact_rank > 300).length;
+  
   const avgImpact = hotspots.length > 0 ? hotspots.reduce((s, h) => s + h.impact_score, 0) / hotspots.length : 0;
   const maxRecurrence = hotspots.length > 0 ? Math.max(...hotspots.map((h) => h.recurrence_days)) : 0;
   const top3 = hotspots.slice(0, 3);
@@ -35,239 +44,220 @@ export default function ReportsView() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `hotspots_report_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `urbanflow_intelligence_${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
-    setToast('✅ CSV exported successfully');
+    setToast('CSV exported successfully');
     setTimeout(() => setToast(null), 3000);
   };
 
+  const methodologies = [
+    { id: 1, title: 'Data Ingestion', desc: 'Raw violation records loaded from Bengaluru Traffic Police CSV (100MB+)', icon: Database },
+    { id: 2, title: 'Filtering & Cleaning', desc: 'Removed non-parking violations, standardized vehicle types, cleaned coordinates', icon: Activity },
+    { id: 3, title: 'DBSCAN Clustering', desc: 'Spatial clustering with eps=0.003° (~300m), min_samples=5 to identify hotspot zones', icon: MapIcon },
+    { id: 4, title: 'Feature Engineering', desc: 'Computed violation count, peak-hour ratio, recurrence days, vehicle weight scores', icon: GitCommit },
+    { id: 5, title: 'Composite Scoring', desc: 'Weighted formula: 0.3×violations + 0.2×peak + 0.2×recurrence + 0.15×vehicle + 0.15×dwell', icon: Zap },
+    { id: 6, title: 'Impact Ranking', desc: 'All clusters ranked by composite impact score for enforcement prioritization', icon: TrendingUp },
+  ];
+
   return (
-    <div className="view-container animate-fade-in" style={{ padding: '32px', maxWidth: '1200px', margin: '0 auto' }}>
-      {/* Page Header */}
-      <div style={{ marginBottom: '32px' }}>
-        <h2 style={{ fontSize: '24px', fontWeight: '800', color: '#0f172a', marginBottom: '8px' }}>Intelligence Report</h2>
-        <p style={{ fontSize: '14px', color: '#64748b', margin: 0, lineHeight: 1.6 }}>
-          Data-driven analysis summary and enforcement recommendations for Bengaluru parking violations.
-        </p>
+    <div className="min-h-screen w-full pt-32 pb-20 px-6 max-w-6xl mx-auto flex flex-col gap-8">
+      {/* Toast */}
+      {toast && (
+        <motion.div 
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -20 }}
+          className="fixed top-24 right-6 z-50 flex items-center gap-2 bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 px-4 py-2 rounded-xl backdrop-blur-md shadow-2xl"
+        >
+          <CheckCircle2 className="size-4" />
+          <span className="text-sm font-medium">{toast}</span>
+        </motion.div>
+      )}
+
+      {/* Header */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-4">
+        <div>
+          <h2 className="text-4xl font-bold text-white mb-2 tracking-tight">Intelligence Report</h2>
+          <p className="text-gray-400 text-lg">
+            Data-driven analysis summary and enforcement recommendations for Bengaluru parking violations.
+          </p>
+        </div>
       </div>
 
-      {/* Executive Summary Card */}
-      <div style={{
-        background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
-        borderRadius: '16px', padding: '32px', marginBottom: '24px',
-        border: '1px solid rgba(255,255,255,0.1)', color: '#fff',
-      }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
-          <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#10b981', boxShadow: '0 0 12px #10b981' }}></span>
-          <span style={{ fontSize: '12px', fontWeight: '700', color: '#10b981', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Executive Summary</span>
+      {/* Executive Summary */}
+      <GlassCard gradient className="p-8 md:p-10">
+        <div className="flex items-center gap-2 mb-6">
+          <div className="p-2 rounded-lg bg-emerald-500/20 text-emerald-400">
+            <FileText className="size-5" />
+          </div>
+          <span className="text-xs font-bold text-emerald-400 uppercase tracking-widest">Executive Summary</span>
         </div>
-        <h3 style={{ fontSize: '20px', fontWeight: '800', margin: '0 0 12px 0', lineHeight: 1.4, color: '#fff' }}>
-          Data-Driven DBSCAN Clustering Identified {loading ? '...' : formatNumber(hotspots.length)} Illegal Parking
-          Hotspots from {loading ? '...' : formatNumber(totalViolations)} Violation Records
+        
+        <h3 className="text-2xl md:text-3xl font-semibold text-white leading-tight mb-6">
+          Data-Driven DBSCAN Clustering Identified <span className="text-blue-400">{loading ? '...' : <AnimatedNumber value={hotspots.length} />}</span> Illegal Parking
+          Hotspots from <span className="text-emerald-400">{loading ? '...' : <AnimatedNumber value={totalViolations} />}</span> Violation Records.
         </h3>
-        <p style={{ fontSize: '14px', color: '#94a3b8', lineHeight: 1.7, margin: 0 }}>
+        
+        <p className="text-gray-400 text-lg leading-relaxed mb-10 max-w-3xl">
           Our spatial data pipeline analyzed historical parking violation data across Bengaluru,
           applying DBSCAN spatial clustering with optimized epsilon and minimum sample parameters.
-          The analysis identified <strong style={{ color: '#ef4444' }}>{criticalCount} critical zones</strong> requiring
+          The analysis identified <strong className="text-red-400 font-semibold">{criticalCount} critical zones</strong> requiring
           immediate enforcement action, with the top cluster at
-          {top3.length > 0 && <strong style={{ color: '#f59e0b' }}> {top3[0]?.representative_junction_name}</strong>}
+          {top3.length > 0 && <strong className="text-white font-semibold"> {top3[0]?.representative_junction_name}</strong>}
           {' '}recording {top3.length > 0 ? formatNumber(top3[0]?.violation_count || 0) : '—'} violations over {maxRecurrence} days
           of active monitoring.
         </p>
 
-        {/* Key Stats */}
-        <div style={{ display: 'flex', gap: '24px', marginTop: '24px', paddingTop: '24px', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
-          {[
-            { label: 'Total Hotspots', value: loading ? '...' : formatNumber(hotspots.length), color: '#3b82f6' },
-            { label: 'Total Violations', value: loading ? '...' : formatNumber(totalViolations, true), color: '#f59e0b' },
-            { label: 'Critical Zones', value: loading ? '...' : String(criticalCount), color: '#ef4444' },
-            { label: 'Avg Impact Score', value: loading ? '...' : formatPercent(avgImpact), color: '#10b981' },
-          ].map((s) => (
-            <div key={s.label} style={{ flex: 1 }}>
-              <span style={{ fontSize: '10px', color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{s.label}</span>
-              <div style={{ fontSize: '22px', fontWeight: '800', color: s.color, marginTop: '4px' }}>{s.value}</div>
-            </div>
-          ))}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 pt-8 border-t border-white/10">
+          <div>
+            <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Total Hotspots</div>
+            <div className="text-3xl font-bold text-blue-400">{loading ? '...' : formatNumber(hotspots.length)}</div>
+          </div>
+          <div>
+            <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Total Violations</div>
+            <div className="text-3xl font-bold text-emerald-400">{loading ? '...' : formatNumber(totalViolations, true)}</div>
+          </div>
+          <div>
+            <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Critical Zones</div>
+            <div className="text-3xl font-bold text-red-400">{loading ? '...' : String(criticalCount)}</div>
+          </div>
+          <div>
+            <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Avg Impact Score</div>
+            <div className="text-3xl font-bold text-white">{loading ? '...' : formatPercent(avgImpact)}</div>
+          </div>
+        </div>
+      </GlassCard>
+
+      {/* Enforcement Priority Distribution */}
+      <div>
+        <h3 className="text-xl font-bold text-white mb-6">Enforcement Priority Distribution</h3>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <GlassCard className="p-6 border-red-500/20 bg-red-500/5">
+            <div className="text-3xl font-bold text-red-400 mb-1">{loading ? '...' : criticalCount}</div>
+            <div className="text-sm font-semibold text-white">Critical</div>
+            <div className="text-xs text-gray-500 mt-1">Rank 1-20</div>
+          </GlassCard>
+          <GlassCard className="p-6 border-amber-500/20 bg-amber-500/5">
+            <div className="text-3xl font-bold text-amber-400 mb-1">{loading ? '...' : highCount}</div>
+            <div className="text-sm font-semibold text-white">High</div>
+            <div className="text-xs text-gray-500 mt-1">Rank 21-100</div>
+          </GlassCard>
+          <GlassCard className="p-6 border-blue-500/20 bg-blue-500/5">
+            <div className="text-3xl font-bold text-blue-400 mb-1">{loading ? '...' : mediumCount}</div>
+            <div className="text-sm font-semibold text-white">Medium</div>
+            <div className="text-xs text-gray-500 mt-1">Rank 101-300</div>
+          </GlassCard>
+          <GlassCard className="p-6 border-emerald-500/20 bg-emerald-500/5">
+            <div className="text-3xl font-bold text-emerald-400 mb-1">{loading ? '...' : lowCount}</div>
+            <div className="text-sm font-semibold text-white">Low</div>
+            <div className="text-xs text-gray-500 mt-1">Rank 301+</div>
+          </GlassCard>
         </div>
       </div>
-      {/* Priority Distribution */}
-      <div className="card" style={{ padding: '24px', marginBottom: '24px' }}>
-        <h3 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', marginBottom: '16px' }}>
-          Enforcement Priority Distribution
+
+      {/* Methodology */}
+      <div>
+        <h3 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
+          <span className="text-2xl">📐</span> Methodology
         </h3>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px' }}>
-          {[
-            { label: 'Critical (Rank 1-20)', count: criticalCount, color: '#ef4444', bg: 'rgba(239, 68, 68, 0.1)' },
-            { label: 'High (Rank 21-100)', count: hotspots.filter(h => h.impact_rank > 20 && h.impact_rank <= 100).length, color: '#f59e0b', bg: 'rgba(245, 158, 11, 0.1)' },
-            { label: 'Medium (Rank 101-300)', count: hotspots.filter(h => h.impact_rank > 100 && h.impact_rank <= 300).length, color: '#3b82f6', bg: 'rgba(59, 130, 246, 0.1)' },
-            { label: 'Low (Rank 301+)', count: hotspots.filter(h => h.impact_rank > 300).length, color: '#94a3b8', bg: '#f1f5f9' }
-          ].map(tier => (
-            <div key={tier.label} style={{ padding: '16px', background: tier.bg, borderRadius: '12px', border: `1px solid ${tier.color}33` }}>
-              <div style={{ fontSize: '24px', fontWeight: '800', color: tier.color, marginBottom: '4px' }}>
-                {loading ? '...' : formatNumber(tier.count)}
-              </div>
-              <div style={{ fontSize: '12px', color: '#64748b', fontWeight: '600' }}>{tier.label}</div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Methodology + Export */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px', marginBottom: '24px' }}>
-        {/* Methodology */}
-        <div className="card" style={{ padding: '24px' }}>
-          <h3 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', marginBottom: '16px' }}>
-            📐 Methodology
-          </h3>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            {[
-              { step: '1', title: 'Data Ingestion', desc: 'Raw violation records loaded from Bengaluru Traffic Police CSV (100MB+)' },
-              { step: '2', title: 'Filtering & Cleaning', desc: 'Removed non-parking violations, standardized vehicle types, cleaned coordinates' },
-              { step: '3', title: 'DBSCAN Clustering', desc: 'Spatial clustering with eps=0.003° (~300m), min_samples=5 to identify hotspot zones' },
-              { step: '4', title: 'Feature Engineering', desc: 'Computed violation count, peak-hour ratio, recurrence days, vehicle weight scores' },
-              { step: '5', title: 'Composite Scoring', desc: 'Weighted formula: 0.3×violations + 0.2×peak + 0.2×recurrence + 0.15×vehicle + 0.15×dwell' },
-              { step: '6', title: 'Impact Ranking', desc: 'All clusters ranked 1–764 by composite impact score for enforcement prioritization' },
-            ].map((s) => (
-              <div key={s.step} style={{ display: 'flex', gap: '12px', alignItems: 'start' }}>
-                <span style={{
-                  width: '28px', height: '28px', borderRadius: '8px',
-                  background: 'rgba(16, 185, 129, 0.1)', color: '#10b981',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  fontSize: '12px', fontWeight: '800', flexShrink: 0,
-                }}>
-                  {s.step}
-                </span>
-                <div>
-                  <strong style={{ fontSize: '13px', color: '#0f172a' }}>{s.title}</strong>
-                  <p style={{ fontSize: '12px', color: '#64748b', margin: '2px 0 0 0' }}>{s.desc}</p>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {methodologies.map((step) => {
+            const Icon = step.icon;
+            return (
+              <GlassCard key={step.id} className="p-6">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-white font-bold text-sm">
+                    {step.id}
+                  </div>
+                  <h4 className="text-base font-semibold text-white">{step.title}</h4>
                 </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Export Actions */}
-        <div className="card" style={{ padding: '24px', display: 'flex', flexDirection: 'column' }}>
-          <h3 style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a', marginBottom: '16px' }}>
-            📤 Export & Download
-          </h3>
-          <p style={{ fontSize: '13px', color: '#64748b', lineHeight: 1.6, marginBottom: '20px' }}>
-            Download the complete analysis results for offline review, integration with existing enforcement
-            systems, or presentation to stakeholders.
-          </p>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', flex: 1 }}>
-            <button
-              onClick={handleExportCSV}
-              disabled={loading}
-              style={{
-                padding: '14px 20px', borderRadius: '10px', fontWeight: '700', fontSize: '13px',
-                border: 'none', cursor: loading ? 'not-allowed' : 'pointer',
-                background: '#10b981', color: '#fff', display: 'flex', alignItems: 'center', gap: '8px',
-                justifyContent: 'center', transition: 'all 0.2s',
-              }}
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              Download Hotspots CSV ({loading ? '...' : hotspots.length} records)
-            </button>
-            <button
-              onClick={() => { setToast('📄 PDF report generation queued — ready in ~30 seconds'); setTimeout(() => setToast(null), 3000); }}
-              style={{
-                padding: '14px 20px', borderRadius: '10px', fontWeight: '700', fontSize: '13px',
-                border: '2px solid #e2e8f0', cursor: 'pointer',
-                background: '#fff', color: '#334155', display: 'flex', alignItems: 'center', gap: '8px',
-                justifyContent: 'center', transition: 'all 0.2s',
-              }}
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-              Generate Full PDF Report
-            </button>
-          </div>
-
-          <div style={{ marginTop: 'auto', paddingTop: '16px', borderTop: '1px solid #e2e8f0', display: 'flex', gap: '12px', fontSize: '11px', color: '#94a3b8' }}>
-            <span>🗓️ Data window: {maxRecurrence} days</span>
-            <span>•</span>
-            <span>🔄 Last pipeline run: Today</span>
-          </div>
+                <div className="flex items-start gap-3">
+                  <Icon className="size-5 shrink-0 text-gray-500 mt-0.5" />
+                  <p className="text-sm text-gray-400 leading-relaxed">{step.desc}</p>
+                </div>
+              </GlassCard>
+            );
+          })}
         </div>
       </div>
 
-      {/* Top 20 Impact Summary Table */}
-      <div className="card" style={{ overflow: 'hidden' }}>
-        <div className="card-header" style={{ padding: '16px 20px', borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h3 className="card-title" style={{ fontSize: '16px', fontWeight: '700', color: '#0f172a' }}>Top 20 Enforcement Priority — Impact Summary</h3>
-        </div>
-        {loading ? (
-          <div style={{ padding: '20px' }}>
-            <SkeletonLoader variant="table-row" count={10} />
+      {/* Export & Download */}
+      <GlassCard className="p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 border-emerald-500/20 bg-emerald-500/5">
+        <div>
+          <h3 className="text-xl font-bold text-white mb-2 flex items-center gap-2">
+            <span className="text-2xl">📤</span> Export & Download
+          </h3>
+          <p className="text-gray-400 text-sm max-w-xl mb-4">
+            Download the complete analysis results for offline review, integration with existing enforcement systems, or presentation to stakeholders.
+          </p>
+          <div className="flex items-center gap-4 text-xs font-medium text-gray-500">
+            <span className="flex items-center gap-1.5"><Calendar className="size-4 text-gray-400" /> Data window: {maxRecurrence} days</span>
+            <span className="text-gray-600">•</span>
+            <span className="flex items-center gap-1.5"><Clock className="size-4 text-gray-400" /> Last pipeline run: Today</span>
           </div>
-        ) : (
-          <div className="table-wrapper">
-            <table className="data-table">
-              <thead>
+        </div>
+        <div className="flex flex-col sm:flex-row gap-3">
+          <Button onClick={handleExportCSV} className="bg-white text-black hover:bg-gray-200">
+            <Download className="mr-2 size-4" />
+            Download Hotspots CSV ({hotspots.length} records)
+          </Button>
+          <Button variant="outline">
+            <FileText className="mr-2 size-4" />
+            Generate Full PDF Report
+          </Button>
+        </div>
+      </GlassCard>
+
+      {/* Top 20 Enforcement Priority Table */}
+      <div>
+        <h3 className="text-xl font-bold text-white mb-6">Top 20 Enforcement Priority — Impact Summary</h3>
+        <GlassCard className="overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm text-left">
+              <thead className="bg-white/5 text-gray-400 border-b border-white/10 text-xs uppercase font-semibold">
                 <tr>
-                  <th>Rank</th>
-                  <th>Junction</th>
-                  <th>Violations</th>
-                  <th>Recurrence</th>
-                  <th>Peak Ratio</th>
-                  <th>Vehicle Wt</th>
-                  <th>Impact Score</th>
-                  <th>Severity</th>
+                  <th className="px-6 py-4">Rank</th>
+                  <th className="px-6 py-4">Junction</th>
+                  <th className="px-6 py-4 text-right">Violations</th>
+                  <th className="px-6 py-4 text-right">Recurrence</th>
+                  <th className="px-6 py-4 text-right">Peak Ratio</th>
+                  <th className="px-6 py-4 text-right">Vehicle Wt</th>
+                  <th className="px-6 py-4 text-right">Impact Score</th>
+                  <th className="px-6 py-4 text-center">Severity</th>
                 </tr>
               </thead>
-              <tbody>
-                {hotspots.slice(0, 20).map((h) => (
-                  <tr key={h.cluster_id}>
-                    <td>
-                      <span style={{
-                        display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                        width: '28px', height: '24px', borderRadius: '6px',
-                        background: getSeverityBg(h.impact_rank), color: getSeverityColor(h.impact_rank),
-                        fontSize: '11px', fontWeight: '700',
-                      }}>
-                        #{h.impact_rank}
-                      </span>
-                    </td>
-                    <td><strong style={{ fontSize: '12px' }}>{h.representative_junction_name}</strong></td>
-                    <td>{formatNumber(h.violation_count)}</td>
-                    <td>{h.recurrence_days}d</td>
-                    <td style={{ color: h.peak_hour_ratio > 0.3 ? '#ef4444' : 'inherit' }}>{formatPercent(h.peak_hour_ratio)}</td>
-                    <td>{(h.vehicle_weight_score * 100).toFixed(0)}%</td>
-                    <td>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                        <div style={{ flex: 1, background: '#f1f5f9', height: '6px', borderRadius: '3px', overflow: 'hidden', minWidth: '60px' }}>
-                          <div style={{ width: `${formatScore(h.impact_score)}%`, height: '100%', background: getSeverityColor(h.impact_rank), borderRadius: '3px' }}></div>
-                        </div>
-                        <span style={{ fontSize: '11px', fontWeight: '700', color: getSeverityColor(h.impact_rank) }}>{formatScore(h.impact_score)}%</span>
-                      </div>
-                    </td>
-                    <td>
-                      <span className={`badge badge--${h.impact_rank <= 20 ? 'critical' : 'warning'}`}>
-                        {getSeverityLabel(h.impact_rank)}
-                      </span>
-                    </td>
+              <tbody className="divide-y divide-white/5">
+                {loading ? (
+                  <tr>
+                    <td colSpan={8} className="px-6 py-12 text-center text-gray-500">Loading priority data...</td>
                   </tr>
-                ))}
+                ) : (
+                  hotspots.slice(0, 20).map((h) => (
+                    <tr key={h.cluster_id} className="hover:bg-white/5 transition-colors">
+                      <td className="px-6 py-4 font-bold text-gray-300">#{h.impact_rank}</td>
+                      <td className="px-6 py-4 font-medium text-white max-w-[200px] truncate" title={h.representative_junction_name}>
+                        {h.representative_junction_name}
+                      </td>
+                      <td className="px-6 py-4 text-right font-semibold text-blue-400">{formatNumber(h.violation_count)}</td>
+                      <td className="px-6 py-4 text-right text-gray-300">{h.recurrence_days}d</td>
+                      <td className="px-6 py-4 text-right text-gray-300">{formatPercent(h.peak_hour_ratio)}</td>
+                      <td className="px-6 py-4 text-right text-gray-300">{formatPercent(h.vehicle_weight_score)}</td>
+                      <td className="px-6 py-4 text-right font-bold text-white">{formatScore(h.impact_score)}%</td>
+                      <td className="px-6 py-4 text-center">
+                        <Badge variant={h.impact_rank <= 20 ? 'critical' : h.impact_rank <= 100 ? 'high' : 'medium'}>
+                          {h.impact_rank <= 20 ? 'Critical' : h.impact_rank <= 100 ? 'High' : 'Medium'}
+                        </Badge>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
-        )}
+        </GlassCard>
       </div>
 
-      {/* Toast */}
-      {toast && (
-        <div style={{
-          position: 'fixed', bottom: '24px', right: '24px', zIndex: 9999,
-          background: '#1e293b', border: '1px solid rgba(16, 185, 129, 0.3)',
-          borderRadius: '10px', padding: '12px 20px', color: '#10b981',
-          fontSize: '13px', fontWeight: '600',
-          boxShadow: '0 8px 24px rgba(0, 0, 0, 0.3)',
-        }}>
-          {toast}
-        </div>
-      )}
     </div>
   );
 }
