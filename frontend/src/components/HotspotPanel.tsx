@@ -24,19 +24,10 @@ export default function HotspotPanel({ clusterId, onClose }: HotspotPanelProps) 
     setLoading(true);
     setVisibleCount(15);
 
-    const fetchDetails = fetch(`https://event-driven-congestion-updated.vercel.app/api/hotspots/${clusterId}`)
-      .then((res) => {
-        if (!res.ok) throw new Error("Failed to load details");
-        return res.json();
-      });
+    const detailsPromise = fetchHotspotDetail(clusterId);
+    const violationsPromise = fetchViolations(clusterId, 250);
 
-    const fetchViolations = fetch(`https://event-driven-congestion-updated.vercel.app/api/hotspots/${clusterId}/violations?limit=250`)
-      .then((res) => {
-        if (!res.ok) throw new Error("Failed to load violations");
-        return res.json();
-      });
-
-    Promise.all([fetchDetails, fetchViolations])
+    Promise.all([detailsPromise, violationsPromise])
       .then(([detailsData, violationsData]) => {
         setDetails(detailsData);
         setViolations(violationsData);
