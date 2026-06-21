@@ -92,7 +92,7 @@ export default function TrendAnalysis({ trends }: TrendAnalysisProps) {
                 <Layers className="size-3 text-blue-400" />
                 <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500">Peak Volume</span>
               </div>
-              <div className="text-xl font-black text-white">{Math.max(...trendData.map(d => d.violations))}</div>
+              <div className="text-xl font-black text-white">{trendData.length > 0 ? Math.max(...trendData.map(d => d.violations)) : 0}</div>
             </div>
             <div className="p-4 rounded-2xl bg-white/5 border border-white/5">
               <div className="flex items-center gap-2 mb-1">
