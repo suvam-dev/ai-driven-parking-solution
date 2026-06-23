@@ -1,9 +1,10 @@
 "use client";
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { LayoutDashboard, Map, FileText, User, BrainCircuit } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { isAuthenticated, getUsername, removeToken } from '@/lib/auth';
 
 interface NavigationProps {
   activeView: string;
@@ -11,6 +12,16 @@ interface NavigationProps {
 }
 
 export default function Navigation({ activeView, setActiveView }: NavigationProps) {
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [username, setUsernameState] = useState('');
+
+  useEffect(() => {
+    setIsLoggedIn(isAuthenticated());
+    if (isAuthenticated()) {
+      setUsernameState(getUsername());
+    }
+  }, []);
+
   const tabs = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'analysis', label: 'Hotspots', icon: Map },
@@ -66,15 +77,25 @@ export default function Navigation({ activeView, setActiveView }: NavigationProp
           })}
         </div>
 
-        {/* Profile */}
-        <div className="pl-6 border-l border-white/10">
-          <button className="flex items-center gap-2 rounded-full border border-white/5 bg-white/5 px-3 py-1.5 transition-colors hover:bg-white/10">
-            <div className="flex size-6 items-center justify-center rounded-full bg-gradient-to-tr from-blue-500 to-emerald-500 text-[10px] font-bold text-white">
-              AK
-            </div>
-            <span className="text-xs font-medium text-gray-300">Anand Kumar</span>
-          </button>
-        </div>
+        {/* Auth / Profile */}
+        {isLoggedIn ? (
+          <div className="pl-6 border-l border-white/10 flex items-center gap-4">
+            <button className="flex items-center gap-2 rounded-full border border-white/5 bg-white/5 px-3 py-1.5 transition-colors hover:bg-white/10">
+              <div className="flex size-6 items-center justify-center rounded-full bg-gradient-to-tr from-blue-500 to-emerald-500 text-[10px] font-bold text-white uppercase">
+                {username ? username.substring(0, 2) : 'U'}
+              </div>
+              <span className="text-xs font-medium text-gray-300">{username || 'User'}</span>
+            </button>
+            <button onClick={() => { removeToken(); setIsLoggedIn(false); window.location.href = '/login'; }} className="text-xs font-medium text-gray-400 hover:text-white transition-colors">
+              Logout
+            </button>
+          </div>
+        ) : (
+          <div className="pl-6 border-l border-white/10 flex items-center gap-3">
+            <a href="/login" className="text-xs font-medium text-gray-400 hover:text-white transition-colors">Sign In</a>
+            <a href="/signup" className="flex items-center justify-center rounded-full bg-emerald-500/90 px-4 py-1.5 text-xs font-bold text-white transition-colors hover:bg-emerald-500">Sign Up</a>
+          </div>
+        )}
       </motion.nav>
     </div>
   );
